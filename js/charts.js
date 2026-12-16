@@ -105,27 +105,3 @@ function compareReklas(div, fcL, fcB, filt) {
                     margin: { l: 8, r: 16, t: 8, b: 20 } }), PLOT_CFG);
   onClick(div, null);
 }
-
-// Kontribusi tiap parameter weighted overlay (skor rata-rata × bobot) per kelas kerentanan
-function paramContrib(div, features, classes, params, filt) {
-  var sum = {}, area = {};
-  features.forEach(function (f) {
-    var p = f.properties; if (filt && !filt(p)) return;
-    area[p.KELAS] = (area[p.KELAS] || 0) + p.LUASHA;
-    params.forEach(function (q) { var k = p.KELAS + "|" + q[0]; sum[k] = (sum[k] || 0) + p[q[0]] * p.LUASHA; });
-  });
-  classes = classes.filter(function (c) { return area[c] > 0; });
-  Plotly.react(div, params.map(function (q) {
-    return { type: "bar", orientation: "h", name: q[1] + " (" + Math.round(q[2] * 100) + "%)", y: classes,
-             x: classes.map(function (c) { return sum[c + "|" + q[0]] / area[c] * q[2]; }),
-             customdata: classes.map(function (c) { return sum[c + "|" + q[0]] / area[c]; }),
-             marker: { color: q[3], line: { color: "#fff", width: 1 } },
-             hovertemplate: "<b>%{y}</b><br>" + q[1] + "<br>Skor rata-rata %{customdata:.2f} × " + q[2] +
-                            " = %{x:.2f}<extra></extra>" };
-  }), layout("Skor tertimbang (total = skor weighted overlay)", {
-    barmode: "stack", showlegend: true, legend: { orientation: "h", y: -0.2, x: 0, font: { size: 10.5 } },
-    margin: { l: 8, r: 16, t: 8, b: 20 }, xaxis: Object.assign(layout("").xaxis, { tickformat: ".1f", range: [0, 5],
-    title: { text: "Skor tertimbang (total = skor overlay)", font: { size: 11 } } })
-  }), PLOT_CFG);
-  onClick(div, null);
-}
