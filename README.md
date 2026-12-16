@@ -1,9 +1,9 @@
 # WebGIS NPGT Kabupaten Lombok Barat 2026
 
-Peta web (Leaflet + Plotly) dari geodatabase NPGT Kabupaten Lombok Barat 2026, berisi 11 peta tematik:
+Peta web (Leaflet + Plotly) dari geodatabase NPGT Kabupaten Lombok Barat 2026, berisi 11 peta tematik NPGT dan 1 peta analisis raster:
 Administrasi, Penggunaan Tanah Lama, Penggunaan Tanah Baru, Perubahan Penggunaan Tanah, Gambaran Umum
 Penguasaan Tanah, RTRW, Kesesuaian Penggunaan Tanah terhadap RTRW, Ketersediaan Tanah, Potensi Pertanian
-Pangan, Potensi Sektor Lain, dan Potensi Cadangan Karbon.
+Pangan, Potensi Sektor Lain, dan Potensi Cadangan Karbon, ditambah Kerentanan Konversi Sawah (Kecamatan Labuapi).
 
 ## Fitur interaktif
 - Kartu peta tematik, filter kecamatan (peta diperbesar, grafik dan angka dihitung ulang)
@@ -27,6 +27,17 @@ Pangan, Potensi Sektor Lain, dan Potensi Cadangan Karbon.
 3. Simplifikasi topologi (coverage simplify, toleransi 8 m), reproyeksi ke WGS 84 (EPSG:4326).
 4. Ekspor ke TopoJSON (kuantisasi 1e5, sekitar 1 m).
 5. Luas pada popup dan grafik dijumlah dari atribut `LUASHA` data asli (bukan dari geometri yang disederhanakan).
+
+## Analisis raster: Kerentanan Konversi Sawah (Kec. Labuapi)
+1. Input: klasifikasi sawah/pemukiman 2019 dan 2025 (raster 20 m, EPSG:32750; 0 = pemukiman, 1 = pertanian).
+2. Empat parameter diturunkan dan direklasifikasi ke skor 1–5 (5 = paling rentan):
+   P1 jarak ke pemukiman 2025, P2 kepadatan pemukiman radius 500 m, P3 jarak ke sawah yang berubah
+   menjadi pemukiman 2019–2025, P4 luas petak sawah.
+3. Weighted overlay: `0,35·P1 + 0,25·P2 + 0,25·P3 + 0,15·P4` pada piksel sawah 2025, lalu dibagi lima kelas
+   (< 1,8; 1,8–2,6; 2,6–3,4; 3,4–4,2; > 4,2).
+4. Raster kelas dipoligonkan (8-konektivitas), skor rata-rata tiap parameter dihitung per poligon (statistik zonal),
+   dipotong dengan batas Kecamatan Labuapi, lalu diekspor ke SHP dan TopoJSON (`data/kerentanan.js`).
+5. SHP (EPSG:32750) tersedia di `unduh/Kerentanan_Konversi_Sawah_Labuapi.zip`.
 
 ## Publikasi di GitHub Pages
 1. Buat repositori baru di GitHub, misalnya `fp-sig`.

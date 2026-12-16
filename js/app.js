@@ -48,7 +48,7 @@ function loadData(name) {
   if (pending[name]) return pending[name];
   pending[name] = new Promise(function (res, rej) {
     var s = document.createElement("script");
-    s.src = "data/" + name + ".js";
+    s.src = "data/" + name + ".js?v=20261216b";
     s.onload = function () { var t = LAYERDATA[name]; LAYERDATA[name] = topojson.feature(t, t.objects[name]); res(LAYERDATA[name]); };
     s.onerror = function () { rej(new Error("Gagal memuat data/" + name + ".js")); };
     document.body.appendChild(s);
@@ -83,6 +83,7 @@ function popupHtml(cfg, p) {
   var rows = cfg.popup.map(function (r) {
     var v = p[r[1]];
     if (r[2]) v = nf(v) + " " + r[2];
+    else if (typeof v === "number") v = nf(v);
     return "<tr><th>" + r[0] + "</th><td>" + (v === null || v === undefined ? "–" : v) + "</td></tr>";
   });
   var ref = KEC_AREA[p.WADMKC];
@@ -125,6 +126,7 @@ function showTheme(key) {
     if (S.theme !== key || S.swipe) return;
     clearLayers();
     layers.main = makeLayer(cfg, fc, "tema").addTo(map);
+    if (cfg.focus && !S.kec) map.flyToBounds(layers.main.getBounds(), { padding: [30, 30], duration: 0.8 });
     $("map-title").textContent = cfg.title; $("map-desc").textContent = DESC[key];
     refreshAll(); busy(false);
   }).catch(function (e) { busy(e.message); });
@@ -344,6 +346,23 @@ function renderPanel() {
            { hl: null, onClick: function (c) { setHl(catOf(cfg, { Kdgn_C_Q: kd[c] })); } });
       hbar("chart2", agg(fs, function (p) { return p.WADMKC; }, function (p) { return p.Ton_C_Q; }),
            function (c) { return !S.kec || S.kec === c ? "#5b45e0" : "#cfc8f7"; }, "ton C", { onClick: kecClick });
+      break;
+
+    case "kerentanan":
+      var swh = byCat.reduce(function (a, d) { return a + d.v; }, 0);
+      var kv = function (c) { var x = byCat.filter(function (d) { return d.k === c; })[0]; return x ? x.v : 0; };
+      var hi = kv("Tinggi") + kv("Sangat Tinggi");
+      var sk = agg(fs, function () { return "x"; }, function (p) { return p.SKOR * p.LUASHA; }, inKec)[0] || { v: 0 };
+      var ps = function (v) { return swh ? nf(v / swh * 100, 1) + "%" : "–"; };
+      kpis([["Sawah 2025 dinilai", nf(swh, 1) + " ha", S.kec && S.kec !== "Labuapi" ? "Analisis hanya tersedia untuk Kec. Labuapi" : "Kec. Labuapi, raster 20 m"],
+            ["Kerentanan tinggi + sangat tinggi", nf(hi, 1) + " ha", ps(hi) + " dari sawah yang dinilai"],
+            ["Rata-rata skor (tertimbang luas)", swh ? nf(sk.v / swh, 2) : "–", "skala 1 (aman) – 5 (sangat rentan)"]]);
+      titles("Luas sawah per kelas kerentanan",
+             "Kontribusi parameter terhadap skor<small>Rata-rata skor × bobot, tertimbang luas</small>");
+      $("c1-title").innerHTML = "Luas sawah per kelas kerentanan<small>Kecamatan Labuapi · klik batang untuk menyorot</small>";
+      hbar("chart1", Object.keys(cfg.colors).map(function (c) { return { k: c, v: kv(c) }; }), colorFn, "ha",
+           { hl: S.hl, refArea: swh || 1, onClick: setHl });
+      paramContrib("chart2", fs, Object.keys(cfg.colors), KR_PARAMS, inKec);
       break;
   }
 }
