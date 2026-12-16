@@ -128,14 +128,29 @@ var THEMES = {
             ["Kecamatan", "WADMKC"], ["Luas", "LUASHA", "ha"]],
     note: "Peta PDF mewarnai total ton C per poligon; di web diwarnai kerapatan (ton C/ha) agar " +
           "tidak bias ukuran poligon. Total ton C tetap ada di popup dan grafik."
+  },
+  kerentanan: {
+    title: "Kerentanan Konversi Sawah (Kec. Labuapi)", field: "KELAS", legendTitle: "Kerentanan konversi sawah",
+    colors: { "Sangat Rendah": "#1a9850", "Rendah": "#a6d96a", "Sedang": "#fee08b",
+              "Tinggi": "#fc8d59", "Sangat Tinggi": "#d73027" },
+    focus: true,
+    popupTitle: function (p) { return "Kerentanan " + p.KELAS; },
+    popup: [["Skor weighted overlay", "SKOR"], ["P1 Jarak ke pemukiman (skor, 35%)", "P1_JRKPMK"],
+            ["P2 Kepadatan pemukiman (skor, 25%)", "P2_KPDTN"], ["P3 Jarak ke konversi baru (skor, 25%)", "P3_JRKKNV"],
+            ["P4 Luas petak sawah (skor, 15%)", "P4_LSPTK"], ["Sudah sawah sejak 2019", "SWH19_HA", "ha"],
+            ["Kecamatan", "WADMKC"], ["Luas", "LUASHA", "ha"]],
+    note: "Analisis raster 20 m dari klasifikasi sawah/pemukiman 2019 dan 2025. Empat parameter " +
+          "direklasifikasi ke skor 1–5 (5 = paling rentan), lalu dihitung dengan weighted overlay " +
+          "0,35·P1 + 0,25·P2 + 0,25·P3 + 0,15·P4 dan dipoligonkan per kelas. Hanya mencakup sawah 2025 di Kecamatan Labuapi."
   }
 };
 
 var THEME_ORDER = ["administrasi", "pt_lama", "pt_baru", "perubahan", "penguasaan", "rtrw",
-                   "kesesuaian", "ketersediaan", "pangan", "sektor_lain", "karbon"];
+                   "kesesuaian", "ketersediaan", "pangan", "sektor_lain", "karbon", "kerentanan"];
 var THEME_GROUPS = [
   ["Data dasar", ["administrasi", "pt_lama", "pt_baru", "penguasaan", "rtrw"]],
-  ["Peta hasil analisis", ["perubahan", "kesesuaian", "ketersediaan", "pangan", "sektor_lain", "karbon"]]
+  ["Peta hasil analisis", ["perubahan", "kesesuaian", "ketersediaan", "pangan", "sektor_lain", "karbon"]],
+  ["Analisis raster", ["kerentanan"]]
 ];
 
 var DESC = {
@@ -149,5 +164,14 @@ var DESC = {
   ketersediaan: "Tanah yang masih tersedia untuk pemanfaatan dan pengembangan.",
   pangan: "Tanah tersedia yang diarahkan untuk kawasan pertanian pangan.",
   sektor_lain: "Tanah tersedia sesuai tata ruang untuk sektor non-pertanian.",
-  karbon: "Kerapatan dan total cadangan karbon menurut tutupan lahan."
+  karbon: "Kerapatan dan total cadangan karbon menurut tutupan lahan.",
+  kerentanan: "Weighted overlay 4 parameter: seberapa rentan sawah 2025 di Labuapi berubah menjadi pemukiman."
 };
+
+// Bobot parameter weighted overlay kerentanan konversi sawah
+var KR_PARAMS = [
+  ["P1_JRKPMK", "P1 Jarak ke pemukiman", 0.35, "#6a51a3"],
+  ["P2_KPDTN", "P2 Kepadatan pemukiman", 0.25, "#d6604d"],
+  ["P3_JRKKNV", "P3 Jarak ke konversi baru", 0.25, "#f4a582"],
+  ["P4_LSPTK", "P4 Luas petak sawah", 0.15, "#4393c3"]
+];
